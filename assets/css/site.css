@@ -11,3 +11,10 @@ footer a{color:var(--ink)}.footer-links{display:flex;flex-wrap:wrap;gap:18px;mar
 
 /* Keep the MoreTIC navigation badge independent from the feature card. */
 .top-link.moretic{margin-top:0;padding:8px 11px;border-radius:999px}
+
+/* Anchor navigation: align content, not section padding, below the actual sticky header. */
+:root{--anchor-gap:16px;--nav-height:94px;--footer-height:0px;--section-padding:82px}
+html{scroll-padding-top:calc(var(--nav-height) + var(--anchor-gap))}
+/* Leave enough room to align the last anchor even on tall displays. */
+.support-section{min-block-size:max(0px,calc(100vh - var(--nav-height) - var(--anchor-gap) + var(--section-padding) - var(--footer-height)));min-block-size:max(0px,calc(100svh - var(--nav-height) - var(--anchor-gap) + var(--section-padding) - var(--footer-height)))}
+@media(max-width:800px){:root{--nav-height:128px;--section-padding:48px}}

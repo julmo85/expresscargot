@@ -34,7 +34,16 @@ function setTheme(dark){document.body.classList.toggle('dark',dark);if(theme){th
 setTheme(saved?saved==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches);
 if(theme)theme.addEventListener('click',()=>{const dark=!document.body.classList.contains('dark');setTheme(dark);try{localStorage.setItem(storageKey,dark?'dark':'light');}catch{}});
 const toggle=$('#navToggle'),nav=$('#navLinks');
-if(toggle&&nav){const close=()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');};toggle.addEventListener('click',()=>{toggle.setAttribute('aria-expanded',String(nav.classList.toggle('open')));});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){close();toggle.focus();}});}
+const header=$('header'),footer=$('footer'),root=document.documentElement;
+function syncAnchorOffsets(){
+ if(header && !(nav && nav.classList.contains('open') && toggle && getComputedStyle(toggle).display!=='none'))root.style.setProperty('--nav-height',header.offsetHeight+'px');
+ if(footer)root.style.setProperty('--footer-height',footer.offsetHeight+'px');
+}
+syncAnchorOffsets();
+if('ResizeObserver' in window){const observer=new ResizeObserver(syncAnchorOffsets);if(header)observer.observe(header);if(footer)observer.observe(footer);}
+window.addEventListener('resize',syncAnchorOffsets);
+if(toggle&&nav){const close=()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');syncAnchorOffsets();};toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));if(!open)syncAnchorOffsets();});document.addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){close();toggle.focus();}});}
+
 const copy=$('#copyHandle'),copyStatus=$('#copyStatus');
 if(copy&&copyStatus)copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('@escargotexpress');copyStatus.textContent=tr('Identifiant copié.','Handle copied.');}catch{copyStatus.textContent=tr('Copie manuellement @escargotexpress.','Copy @escargotexpress manually.');}});
 })();
